@@ -1,0 +1,23 @@
+@font-face {
+    font-family: 'Vazirmatn', sans-serif;
+    direction: rtl;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/vazirmatn/v16/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2) format('woff2');
+    background: linear-gradient(180deg,#f7f8fb,#eef2f6); 
+}
+
+    /* modal base */
+    .modal { display: none; }
+    .modal.active { display: flex; }
+    /* small niceties */
+    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 10px 25px rgba(50,50,93,0.12); }
+    /* custom progress bar for password */
+    .pw-bar { height: 10px; border-radius: 999px; background: #e6e6e6; overflow: hidden; }
+    .pw-fill { height: 100%; width: 0; transition: width .25s ease; }
+
+
+ .theme-pink { background-color: #ffe4e6; }
+ .theme-blue { background-color: #e0f2fe; }
+ .theme-green { background-color: #d1fae5; }

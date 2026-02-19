@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>مجموعه پروژه‌های کوچک جاوااسکریپتی</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+:root{
+  --bg-grad: linear-gradient(135deg,#fff 0%, #fff 100%);
+  --accent: #ef4444;
+  --accent-600: #dc2626;
+  --accent-ring: rgba(239,68,68,0.18);
+  --card-bg: rgba(255,255,255,0.8);
+  --card-text: #1f2937;
+  --page-text: #111827;
+}
+
+@font-face {
+  font-family: digi6;
+  src: url(./font/iranyekanwebregular.e31c09af.woff2);
+}
+
+@font-face {
+  font-family: digi5;
+  src: url(./font/iranyekanwebmedium.2d4f96e5.woff);
+}
+
+@font-face {
+  font-family: digi4;
+  src: url(./font/iranyekanwebextrabold.9346e9a2.woff);
+}
+
+@font-face {
+  font-family: digi3;
+  src: url(./font/iranyekanwebbold.cfb6e26c.woff2);
+}
+
+@font-face {
+  font-family: digi2;
+  src: url(./font/cube-v8.3.woff);
+}
+
+@font-face {
+  font-family: digi1;
+  src: url(./font/AdobeClean-Bold.otf);
+}
+
+@keyframes foldOpen {
+  0% { transform: rotateX(90deg) scale(0.7); opacity: 0; }
+  100% { transform: rotateX(0deg) scale(1); opacity: 1; }
+}
+.show-modal #modalContent { animation: foldOpen 0.5s ease forwards; }
+
+body[data-theme="dark"]{
+  background: rgba(15, 23, 36, 0.95);
+  backdrop-filter: blur(8px);
+  --card-bg: rgba(11,18,32,0.75);
+  --card-text: #e6eef8;
+  --page-text: #e6eef8;
+}
+
+html,body{
+  height:100%;
+  margin:0;
+  font-family: digi6, system-ui, sans-serif;
+  color:var(--page-text);
+  transition: background 400ms ease, color 300ms ease;
+  background: var(--bg-grad);
+  overflow-x:hidden;
+}
+
+.wrap{ min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:36px 18px; gap:28px; }
+.controls{ display:flex; gap:12px; align-items:center; justify-content:center; }
+.theme-list{ display:flex; gap:10px; align-items:center; }
+
+.theme-dot{
+  width:22px;height:22px;border-radius:9999px; cursor:pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  transition: transform .18s ease, box-shadow .18s ease, outline .18s ease;
+}
+.theme-dot:hover{ transform:scale(1.25); box-shadow: 0 6px 18px rgba(0,0,0,0.14); }
+.theme-dot.active{
+  outline: 4px solid rgba(255,255,255,0.9);
+  box-shadow: 0 8px 26px rgba(0,0,0,0.18);
+}
+
+.cards{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  width:100%;
+  max-width:1000px;
+}
+
+.card{
+  background: var(--card-bg);
+  border-radius:14px;
+  padding:18px;
+  box-shadow: 0 8px 20px rgba(16,24,40,0.06);
+  transition: transform 260ms cubic-bezier(.2,.9,.2,1), box-shadow 260ms, background 360ms, color 360ms;
+  display:flex; flex-direction:column; gap:14px; align-items:center; text-align:center;
+  width:230px;
+  min-height:160px;
+}
+.card:hover{ transform: translateY(-6px) scale(1.02); box-shadow: 0 20px 40px rgba(16,24,40,0.12); }
+
+.card-title{ font-size:1.05rem; font-weight:700; color:var(--card-text); transition: color 280ms; }
+
+.btn{
+  padding:10px 18px; border-radius:10px;
+  color:#fff; background:var(--accent);
+  cursor:pointer; font-weight:600; border:none;
+  transition: box-shadow 220ms, transform 180ms, background 220ms;
+  box-shadow: 0 8px 20px rgba(2,6,23,0.08);
+}
+.btn:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 8px var(--accent-ring);
+}
+
+#exerciseModal{
+  display:none;
+}
+#exerciseModal.show{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#modalContent{
+  background: var(--card-bg);
+  color: var(--card-text);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+
+button.add, button.remove {
+  cursor: pointer;
+  transition: 0.35s;
+}
+button.add:hover { transform: scale(1.05); }
+button.remove:hover { transform: scale(1.05); }
+
+.none{
+  pointer-events: none !important;
+  cursor: auto !important;
+  opacity: 0.6;
+}
+
+div.move{
+  width: 150px;
+  height: 150px;
+  background-color: lightblue;
+  margin: 50px auto;
+  cursor: pointer;
+}
+
+div.x , div.y{
+  width: 150px;
+  height: 35px;
+  border-radius: 20px;
+  box-shadow: 0 0 10px gray;
+  text-align: center;
+  line-height: 35px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  color:#10f708
+}
+
+div.x{
+  top: 20px;
+  left: 20px;
+  position: absolute;
+}
+div.y{
+  top: 80px;
+  left: 20px;
+  position: absolute;
+}
+
+/* حلقه ماوس عمومی */
+#mouseLight {
+  position: fixed;
+  width: 220px;
+  height: 220px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle at center, var(--accent-ring), transparent 50%);
+  mix-blend-mode: soft-light;
+  transform: translate(-50%, -50%);
+  transition: background .3s ease, transform .1s ease;
+}
+
+/* حالت دارک مود: نورانی‌تر و کمی بزرگتر */
+body[data-theme="dark"] #mouseLight {
+  background: radial-gradient(circle at center, rgba(245, 252, 151, 0.35), transparent 60%);
+}
+</style>
+</head>
+
+<body>
+<div id="mouseLight"></div>
+
+<header class="py-5 text-center">
+  <h1 class="text-3xl md:text-4xl digi6 font-bold">مجموعه پروژه‌های کوچک جاوااسکریپت</h1>
+  <p class="text-gray-600  digi6 mt-2">پروژه‌های تعاملی و آماده اجرا</p>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div id="themeToggle" class="theme-toggle bg-gray-100 dark:bg-gray-900 rounded-xl p-2 cursor-pointer shadow-md">
+      🌞 / 🌙
+    </div>
+    <div class="theme-list">
+      <span class="theme-dot" data-accent="#ef4444" data-accent-600="#dc2626" data-light="#ffe4e6" style="background:#fb7185"></span>
+      <span class="theme-dot" data-accent="#7c3aed" data-accent-600="#5b21b6" data-light="#efe6ff" style="background:#a78bfa"></span>
+      <span class="theme-dot" data-accent="#2563eb" data-accent-600="#1e40af" data-light="#dbeafe" style="background:#60a5fa"></span>
+      <span class="theme-dot" data-accent="#059669" data-accent-600="#065f46" data-light="#d1fae5" style="background:#34d399"></span>
+    </div>
+  </div>
+
+  <div class="cards">
+    <article class="card">
+      <h3 class="card-title">01 — Mouse Motion</h3>
+      <p>با حرکت ماوس، باکس رنگی دنبال مکان اشاره‌گر حرکت می‌کند</p>
+      <a href="#" class="btn view-exercise mt-1.5" data-exercise="exercise1">مشاهده تمرین</a>
+    </article>
+    <article class="card">
+      <h3 class="card-title">02 - Hover Shape Transformer</h3>
+      <p>تبدیل مربع به دایره هنگام ورود ماوس</p>
+      <a href="#" class="btn view-exercise mt-1.5" data-exercise="exercise2">مشاهده تمرین</a>
+    </article>
+    <article class="card">
+      <h3 class="card-title">03 - Captcha</h3>
+      <p>تأیید کاربر با کپچا</p>
+      <a href="#" class="btn view-exercise mt-14" data-exercise="exercise3">مشاهده تمرین</a>
+    </article>
+    <article class="card">
+      <h3 class="card-title">04 - Digital Watch</h3>
+      <p>نمایش زمان و تاریخ به‌صورت زنده</p>
+      <a href="#" class="btn view-exercise mt-8" data-exercise="exercise4">مشاهده تمرین</a>
+    </article>    
+    <article class="card">
+      <h3 class="card-title">05 — Counter</h3>
+      <p>یک شمارنده ساده با دکمه‌های Add و Remove</p>
+      <a href="#" class="btn view-exercise mt-1.5" data-exercise="exercise5">مشاهده تمرین</a>
+    </article>
+    <article class="card">
+      <h3 class="card-title">06 — Mouse Tracker</h3>
+      <p>نمایش موقعیت ماوس و تغییر رنگ با حرکت ماوس</p>
+      <a href="#" class="btn view-exercise mt-1.5" data-exercise="exercise6">مشاهده تمرین</a>
+    </article>
+    <article class="card">
+      <h3 class="card-title">07 — Number Guess</h3>
+      <p>حدس زدن عدد بین 0 تا 20</p>
+      <a href="#" class="btn view-exercise mt-8" data-exercise="exercise7">مشاهده تمرین</a>
+    </article>
+    <article class="card">
+      <h3 class="card-title">08 — Random Sentence</h3>
+      <p>ساخت جملات تصادفی با کلیک</p>
+      <a href="#" class="btn view-exercise mt-1.5" data-exercise="exercise8">مشاهده تمرین</a>
+    </article>
+    <article class="card">
+      <h3 class="card-title">09 — Reverse Text</h3>
+      <p>متن وارد شده را برعکس نمایش می‌دهد</p>
+      <a href="#" class="btn view-exercise mt-8" data-exercise="exercise9">مشاهده تمرین</a>
+    </article>
+    <article class="card">
+      <h3 class="card-title">10 — BMI Calculator</h3>
+      <p>محاسبه شاخص تودهٔ بدنی و نمایش دسته‌بندی</p>
+      <a href="#" class="btn view-exercise mt-8" data-exercise="exercise10">مشاهده تمرین</a>
+    </article>
+   <article class="card">
+      <h3 class="card-title">11 — Stopwatch</h3>
+      <p>کرنومتر ساده با دکمه‌های شروع/توقف/ریست</p>        
+      <a href="#" class="btn view-exercise mt-8" data-exercise="exercise11">مشاهده تمرین</a>       
+    </article>
+    <article class="card">
+      <h3 class="card-title">12 — Password Strength Checker</h3>
+      <p>بررسی قدرت رمز و نمایش نوار پیشرفت و پیشنهادها</p>
+      <a href="#" class="btn view-exercise mt-1.5" data-exercise="exercise12">مشاهده تمرین</a>
+    </article>
+  </div>
+</div>
+
+<!-- Single Modal for all exercises -->
+<div id="exerciseModal" class="fixed inset-0 bg-black/50 items-center justify-center z-50">
+  <div id="modalContent" class="rounded-2xl shadow-2xl w-[700px] h-[500px] relative overflow-hidden transform scale-95 opacity-0 transition-all duration-500 origin-center p-6 flex flex-col">
+    <button id="closeModal" class="absolute top-3 right-4 text-2xl font-bold text-gray-400 hover:text-gray-100">✕</button>
+    <h2 id="modalTitle" class="text-xl font-semibold mb-4">Title</h2>
+    <div id="modalInnerContent" class="w-full h-full flex flex-col items-center justify-center gap-3 relative"></div>
+  </div>
+</div>
+<div id="exerciseModal10" class="fixed inset-0 bg-black/50 items-center justify-center z-50 hidden">
+  <div class="rounded-2xl shadow-2xl w-[700px] max-w-[95%] h-[500px] relative overflow-hidden transform scale-95 opacity-0 transition-all duration-500 origin-center bg-white dark:bg-gray-800 p-6">
+    <button class="closeModal absolute top-3 right-4 text-2xl font-bold text-gray-400 hover:text-gray-100">✕</button>
+    <h2 class="text-xl font-semibold mb-4">BMI Calculator</h2>
+    <form id="bmiForm" class="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <label class="flex flex-col">
+        <span class="text-sm text-gray-600">وزن (کیلوگرم)</span>
+        <input id="weight" type="number" min="1" step="0.1" class="rounded-md p-2 border" placeholder="مثال: 70" />
+      </label>
+      <label class="flex flex-col">
+        <span class="text-sm text-gray-600">قد (سانتی‌متر)</span>
+        <input id="height" type="number" min="50" step="0.1" class="rounded-md p-2 border" placeholder="مثال: 175" />
+      </label>
+      <div class="md:col-span-2 flex gap-3 mt-2">
+        <button type="button" id="bmiCalc" class="bg-indigo-600 text-white px-4 py-2 rounded-full">محاسبه</button>
+        <button type="button" id="bmiClear" class="bg-gray-100 px-4 py-2 rounded-full">ریست</button>
+      </div>
+    </form>
+    <div id="bmiResult" class="mt-4 p-3 rounded-md bg-gray-50 text-gray-700"></div>
+    <p class="text-sm text-gray-900 mt-3">شاخص توده‌ی بدنی = وزن (کیلوگرم) ÷ (قد (متر) به توان دو)</p>
+  </div>
+</div>
+ 
+
+
+<script>
+// ===== Theme + MouseLight ======
+
+const themeDots = document.querySelectorAll('.theme-dot');
+const themeToggle = document.getElementById('themeToggle');
+const mouseLight = document.getElementById('mouseLight');
+let isDark = false;
+
+function applyTheme(accent, accent600, light){
+  document.documentElement.style.setProperty('--accent', accent);
+  document.documentElement.style.setProperty('--accent-600', accent600);
+  document.documentElement.style.setProperty('--accent-ring',
+    `rgba(${parseInt(accent.slice(1,3),16)},${parseInt(accent.slice(3,5),16)},${parseInt(accent.slice(5,7),16)},0.18)`
+  );
+  if(!isDark){
+    document.documentElement.style.setProperty('--bg-grad',`linear-gradient(135deg, ${light} 0%, #ffffff 100%)`);
+    document.documentElement.style.setProperty('--card-text', accent600);
+    document.documentElement.style.setProperty('--card-bg','rgba(255,255,255,0.8)');
+  } else {
+    document.documentElement.style.setProperty('--card-text','#e6eef8');
+    document.documentElement.style.setProperty('--card-bg','rgba(11,18,32,0.45)');
+  }
+  mouseLight.style.background = `radial-gradient(circle at center, var(--accent-ring), transparent 70%)`;
+}
+
+themeDots.forEach(dot=>{
+  dot.addEventListener('click', ()=>{
+    themeDots.forEach(d=>d.classList.remove('active'));
+    dot.classList.add('active');
+    applyTheme(dot.dataset.accent, dot.dataset.accent600, dot.dataset.light);
+  });
+});
+
+applyTheme('#ef4444','#dc2626','#ffe4e6');
+themeDots[0].classList.add('active');
+
+themeToggle.addEventListener('click', ()=>{
+  isDark = !isDark;
+  document.body.setAttribute('data-theme', isDark ? 'dark' : '');
+  const active = document.querySelector('.theme-dot.active');
+  applyTheme(active.dataset.accent, active.dataset.accent600, active.dataset.light);
+});
+
+window.addEventListener('mousemove', e=>{
+  const active = document.querySelector('.theme-dot.active');
+  const intensity = 0.18 + Math.random() * 0.15;
+  if(active){
+    const accent = active.dataset.accent;
+    const r = parseInt(accent.slice(1,3),16);
+    const g = parseInt(accent.slice(3,5),16);
+    const b = parseInt(accent.slice(5,7),16);
+    mouseLight.style.background = `radial-gradient(circle at center, rgba(${r},${g},${b},${intensity}), transparent 60%)`;
+  }
+  mouseLight.style.left = e.clientX + 'px';
+  mouseLight.style.top = e.clientY + 'px';
+});
+
+// ===== Modal Logic =====
+const modal = document.getElementById("exerciseModal");
+const modalInner = document.getElementById("modalInnerContent");
+const modalTitle = document.getElementById("modalTitle");
+const closeBtn = document.getElementById("closeModal");
+
+document.querySelectorAll(".view-exercise").forEach(btn=>{
+  btn.addEventListener("click", e=>{
+    e.preventDefault();
+    const ex = btn.dataset.exercise;
+
+    modal.classList.add('show');
+    setTimeout(()=> {
+      modal.querySelector('#modalContent').classList.add("opacity-100","scale-100");
+    }, 10);
+
+    modalInner.innerHTML = "";
+    modalInner.onmousemove = null;
+
+    // ===== Exercise 1: Mouse Motion =====
+    if(ex==="exercise1"){
+      modalTitle.textContent = "Mouse Motion";
+      const box = document.createElement("div");
+      box.style.width="80px";
+      box.style.height="80px";
+      box.style.borderRadius="16px";
+      box.style.background="var(--accent)";
+      box.style.position="absolute";
+      box.style.transition="transform 0.25s ease";
+      modalInner.appendChild(box);
+      modalInner.onmousemove = e=>{
+        const rect = modalInner.getBoundingClientRect();
+        const x = e.clientX - rect.left - 40;
+        const y = e.clientY - rect.top - 40;
+        box.style.transform=`translate(${x}px,${y}px)`;
+      };
+    }
+
+    // ===== Exercise 2: Hover Shape Transformer =====
+    else if(ex==="exercise2"){
+      modalTitle.textContent = "Hover Shape Transformer";
+      const shapeBox = document.createElement("div");
+      shapeBox.className = "w-40 h-40 bg-indigo-400 rounded-md transition-all duration-500";
+      modalInner.appendChild(shapeBox);
+      shapeBox.addEventListener('mouseenter', () => {
+        shapeBox.classList.remove('rounded-md');
+        shapeBox.classList.add('rounded-full','bg-pink-400');
+      });
+      shapeBox.addEventListener('mouseleave', () => {
+        shapeBox.classList.remove('rounded-full','bg-pink-400');
+        shapeBox.classList.add('rounded-md');
+      });
+    }
+
+    // ===== Exercise 3: Captcha =====
+    else if(ex==="exercise3"){
+      modalTitle.textContent = "Captcha Verification";
+      modalInner.innerHTML = `
+        <p id="captchaMsg" class="mb-3 text-sm font-semibold text-red-500 text-center"></p>
+        <div id="captchaText" class="bg-indigo-300 text-white rounded-md py-3 text-center text-lg font-bold mb-3 select-none"></div>
+        <input id="captchaInput" type="text" placeholder="Enter Captcha" class="w-full rounded-md p-2 text-center mb-6" />
+        <div class="flex justify-center gap-4 mt-auto">
+          <button id="captchaGenerate" class="bg-indigo-600 text-white px-4 py-2 rounded-full hover:bg-indigo-500 transition">Generate</button>
+          <button id="captchaCheckBtn" class="bg-green-600 text-white px-4 py-2 rounded-full hover:bg-green-500 transition">Validate</button>
+          <button id="captchaRefreshBtn" class="bg-gray-100 px-4 py-2 rounded-full hover:bg-gray-200 transition">Refresh</button>
+        </div>
+      `;
+      (function(){
+        const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let captcha = "";
+        const display = document.getElementById('captchaText');
+        const input = document.getElementById('captchaInput');
+        const msg = document.getElementById('captchaMsg');
+
+        function gen(){
+          captcha = "";
+          for(let i=0;i<5;i++) captcha += chars.charAt(Math.floor(Math.random()*chars.length));
+          display.textContent = captcha;
+          msg.textContent = "";
+          if(input) input.value = "";
+        }
+
+        document.getElementById('captchaGenerate').addEventListener('click', gen);
+        document.getElementById('captchaRefreshBtn').addEventListener('click', gen);
+        document.getElementById('captchaCheckBtn').addEventListener('click', ()=>{
+          if(!input) return;
+          if(input.value.trim() === ""){
+            msg.textContent = "Nothing entered";
+            msg.classList.remove('text-green-600');
+            msg.classList.add('text-red-500');
+            return;
+          }
+          if(input.value.trim() === captcha){
+            msg.textContent = "✅ Correct!";
+            msg.classList.remove('text-red-500');
+            msg.classList.add('text-green-600');
+          } else {
+            msg.textContent = "❌ Incorrect. Try again.";
+            msg.classList.remove('text-green-600');
+            msg.classList.add('text-red-500');
+            setTimeout(gen,500);
+          }
+        });
+
+        gen();
+      })();
+    }
+
+    // ===== Exercise 4: Digital Clock =====
+    else if(ex==="exercise4"){
+      modalTitle.textContent = "Digital Watch";
+      modalInner.innerHTML = `
+        <div class="clock-container bg-slate-900 text-white rounded-2xl p-6 text-center w-full h-full flex flex-col items-center justify-center">
+          <div id="time" class="text-4xl font-mono mb-2">--:--:--</div>
+          <div id="date" class="text-lg text-gray-300">Loading...</div>
+        </div>
+      `;
+      const timeEl = document.getElementById("time");
+      const dateEl = document.getElementById("date");
+      const daysFa = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنج‌شنبه","جمعه","شنبه"];
+      const monthsFa = ["ژانویه","فوریه","مارس","آوریل","می","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
+      function pad(num){ return String(num).padStart(2,'0'); }
+      function updateClock(){
+        const now = new Date();
+        const h = pad(now.getHours()), m = pad(now.getMinutes()), s = pad(now.getSeconds());
+        if(timeEl) timeEl.textContent = `${h}:${m}:${s}`;
+        const weekday = daysFa[now.getDay()] || '';
+        const d = now.getDate(), mo = now.getMonth(), y = now.getFullYear();
+        if(dateEl) dateEl.textContent = `${weekday}، ${d} ${monthsFa[mo]} ${y}`;
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+    }
+
+    // ===== Exercise 5: Counter =====
+    else if(ex==="exercise5"){
+      modalTitle.textContent = "Counter Exercise";
+      modalInner.innerHTML = `
+        <div class="flex flex-col items-center gap-4">
+          <div class="print w-24 h-10 flex items-center justify-center text-lg font-bold bg-gray-100 rounded-xl">0</div>
+          <div class="flex gap-4">
+            <button class="add bg-green-500 text-white px-4 py-2 rounded-full hover:bg-green-400">Add</button>
+            <button class="remove bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-400">Remove</button>
+          </div>
+        </div>
+      `;
+      const addBtn = modalInner.querySelector("button.add");
+      const removeBtn = modalInner.querySelector("button.remove");
+      const display = modalInner.querySelector("div.print");
+      let count = 0;
+      display.textContent = count;
+      removeBtn.disabled = true;
+      removeBtn.style.opacity = 0.5;
+
+      addBtn.onclick = ()=>{
+        count += 1;
+        display.textContent = count;
+        removeBtn.disabled = false;
+        removeBtn.style.opacity = 1;
+      };
+      removeBtn.onclick = ()=>{
+        count -= 1;
+        if(count<=0){
+          count = 0;
+          removeBtn.disabled = true;
+          removeBtn.style.opacity = 0.5;
+        }
+        display.textContent = count;
+      };
+    }
+    // ===== Exercise 6: Mouse Tracker =====
+else if(ex==="exercise6"){
+  modalTitle.textContent = "Mouse Tracker";
+  modalInner.innerHTML = `
+    <div class="relative w-full h-full flex flex-col items-center justify-center">
+      <div class="move"></div>
+      <div class="x">mouse-left: 0</div>
+      <div class="y">mouse-top: 0</div>
+    </div>
+  `;
+
+  const move = modalInner.querySelector("div.move");
+  const left_x = modalInner.querySelector("div.x");
+  const top_y = modalInner.querySelector("div.y");
+
+  move.addEventListener("mousemove", function(e){
+    const offsetX = e.x - e.target.offsetLeft;
+    const offsetY = e.y - e.target.offsetTop;
+
+    left_x.textContent = `mouse-left: ${offsetX}`;
+    left_x.style.backgroundColor = `rgb(${offsetX*2}, 200, 195)`;
+
+    top_y.textContent = `mouse-top: ${offsetY}`;
+    top_y.style.backgroundColor = `rgb(213, ${offsetY*1.5}, 255)`;
+
+    this.style.borderRadius = `${offsetY - 30}px`;
+    this.style.boxShadow = `5px 5px 5px rgb(${offsetY - 30}, 0, ${offsetX})`;
+    });
+  }
+   // ==== Exercise 7: Number Guess ====
+else if(ex==="exercise7"){
+  modalTitle.textContent = "Number Guess Game";
+  modalInner.innerHTML = `
+    <div class="flex flex-col items-center gap-4">
+      <input type="number" placeholder="0 - 20" class="w-48 h-10 rounded-xl text-center border border-gray-300" />
+      <button class="px-4 py-2 rounded-full bg-blue-500 text-white hover:bg-blue-400 transition">Check</button>
+      <div class="text bg-lime-100 w-48 h-10 flex items-center justify-center text-center rounded-xl shadow"></div>
+      <span class="w-6 h-6 flex items-center justify-center rounded-full bg-gray-200">0</span>
+    </div>
+  `;
+
+  const input = modalInner.querySelector("input");
+  const btn = modalInner.querySelector("button");
+  const text = modalInner.querySelector(".text");
+  const span = modalInner.querySelector("span");
+
+  let tries = 0;
+  let secret = Math.round(Math.random()*20);
+  console.log("Secret number:", secret);
+
+  btn.addEventListener("click", ()=>{
+    tries++;
+    span.textContent = tries;
+
+    const val = Number(input.value);
+
+    if(input.value.trim()===""){
+      text.textContent = "لطفا یک مقدار وارد کنید";
+      input.value="";
+    } else if(val === secret){
+      text.textContent = "ایول درست گفتی";
+      btn.style.pointerEvents = "none";
+    } else if(val > secret){
+      text.textContent = "عدد کوچیک‌تر انتخاب کن";
+      input.value="";
+    } else if(val < secret){
+      text.textContent = "عدد بزرگ‌تر انتخاب کن";
+      input.value="";
+    } else {
+      text.textContent = "لطفا فقط عدد وارد کن";
+      input.value="";
+    }
+
+    if(tries === 5){
+      text.textContent = "باختی";
+      btn.style.pointerEvents = "none";
+      modalInner.querySelector("div").style.backgroundColor = "#ffcece";
+    }
+   });
+  }
+   // ==== Exercise 8: Random Sentence Generator ====
+else if(ex==="exercise8"){
+  modalTitle.textContent = "Random Sentence Generator";
+  modalInner.innerHTML = `
+    <div class="flex flex-col items-center gap-4">
+      <button class="generated px-4 py-2 rounded-full bg-purple-500 text-white hover:bg-purple-400 transition">Click</button>
+      <p class="result text-lg text-center">...</p>
+    </div>
+  `;
+
+  const subjects = ["کریم", "ممد", "رحیم", "صمد", "اژدر", "جلال"];
+  const verbs = ["از دیوار رفت بالا", "درس خوند", "حرف زد", "قدم زد", "خوابید", "غذا خورد"];
+  const objects = ["با مسواک", "با کتاب", "با موبایل", "با کفش", "با چتر", "با هدفون"];
+
+  const btn = modalInner.querySelector("button.generated");
+  const output = modalInner.querySelector("p.result");
+
+  function getRandom(arr){
+    return arr[Math.floor(Math.random()*arr.length)];
+  }
+
+  btn.addEventListener("click", ()=>{
+    const sentence = `${getRandom(subjects)} ${getRandom(objects)} ${getRandom(verbs)}`;
+    output.textContent = sentence;
+  });
+  }
+  // ==== Exercise 9: Reverse Text ====
+ else if(ex==="exercise9"){
+  modalTitle.textContent = "Reverse Text";
+  modalInner.innerHTML = `
+    <div class="flex flex-col items-center gap-4">
+      <input type="text" placeholder="Text..." class="px-4 py-2 text-lime-400 rounded-xl border border-gray-300 w-64 text-center" />
+      <p class="text-lg text-center">...</p>
+    </div>
+  `;
+
+  const input = modalInner.querySelector("input");
+  const output = modalInner.querySelector("p");
+
+  input.addEventListener("keyup", ()=>{
+    const text = input.value;
+    const reverse = text.split("").reverse().join("");
+    output.textContent = reverse;
+  });
+ }
+   // ==== Exercise 10: BMI Calculator ====
+else if(ex==="exercise10"){
+  modalTitle.textContent = "BMI Calculator";
+  modalInner.innerHTML = `
+    <form id="bmiForm" class="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <label class="flex flex-col">
+        <span class="text-sm text-gray-600">وزن (کیلوگرم)</span>
+        <input id="weight" type="number" min="1" step="0.1" class="rounded-md p-2 border" placeholder="مثال: 70" />
+      </label>
+      <label class="flex flex-col">
+        <span class="text-sm text-gray-600">قد (سانتی‌متر)</span>
+        <input id="height" type="number" min="50" step="0.1" class="rounded-md p-2 border" placeholder="مثال: 175" />
+      </label>
+      <div class="md:col-span-2 flex gap-3 mt-2">
+        <button type="button" id="bmiCalc" class="bg-indigo-600 text-white px-4 py-2 rounded-full">محاسبه</button>
+        <button type="button" id="bmiClear" class="bg-gray-100 px-4 py-2 rounded-full">ریست</button>
+      </div>
+    </form>
+    <div id="bmiResult" class="mt-4 p-3 rounded-md bg-gray-50 text-gray-700"></div>
+    <p class="text-sm text-gray-900 mt-3">شاخص توده‌ی بدنی = وزن (کیلوگرم) ÷ (قد (متر) به توان دو)</p>
+  `;
+
+  const calcBtn = modalInner.querySelector("#bmiCalc");
+  const clearBtn = modalInner.querySelector("#bmiClear");
+  const resultBox = modalInner.querySelector("#bmiResult");
+
+  calcBtn.addEventListener("click", ()=>{
+    const w = parseFloat(modalInner.querySelector("#weight").value);
+    const h = parseFloat(modalInner.querySelector("#height").value);
+    if(!w || !h){ resultBox.textContent = 'لطفاً وزن و قد را به‌درستی وارد کنید.'; return; }
+    const h_m = h/100;
+    const bmi = w/(h_m*h_m);
+    const bmiRounded = Math.round(bmi*10)/10;
+    let category = '';
+    if(bmi < 18.5) category = 'کم‌وزن';
+    else if(bmi < 25) category = 'نرمال';
+    else if(bmi < 30) category = 'اضافه‌وزن';
+    else category = 'چاقی';
+    resultBox.innerHTML = `<strong>BMI:</strong> ${bmiRounded} — <strong>دسته:</strong> ${category}`;
+  });
+
+  clearBtn.addEventListener("click", ()=>{
+    modalInner.querySelector("#bmiForm").reset();
+    resultBox.textContent = '';
+  });
+ }
+  
+   else if(ex==="exercise11"){
+  modalTitle.textContent = "Stopwatch";
+  modalInner.innerHTML = `
+    <div class="flex flex-col items-center gap-4">
+      <div id="stopwatchDisplay" class="text-4xl font-mono">00:00:00.00</div>
+      <div class="flex gap-3">
+        <button id="swStart" class="bg-green-500 text-white px-4 py-2 rounded-full">شروع</button>
+        <button id="swStop" class="bg-yellow-400 text-white px-4 py-2 rounded-full">توقف</button>
+        <button id="swReset" class="bg-gray-100 px-4 py-2 text-black rounded-full">ریست</button>
+      </div>
+    </div>
+  `;
+
+  const display = modalInner.querySelector("#stopwatchDisplay");
+  const startBtn = modalInner.querySelector("#swStart");
+  const stopBtn = modalInner.querySelector("#swStop");
+  const resetBtn = modalInner.querySelector("#swReset");
+
+  let startTime = 0, elapsed = 0, timerId = null;
+
+  function formatTime(ms){
+    const cent = Math.floor((ms % 1000) / 10);
+    const seconds = Math.floor(ms / 1000) % 60;
+    const minutes = Math.floor(ms / 60000) % 60;
+    const hours = Math.floor(ms / 3600000);
+    return `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}.${String(cent).padStart(2,'0')}`;
+  }
+
+  function tick(){
+    elapsed = Date.now() - startTime;
+    display.textContent = formatTime(elapsed);
+  }
+
+  startBtn.addEventListener('click', () => {
+    if(timerId) return;
+    startTime = Date.now() - elapsed;
+    timerId = setInterval(tick, 10);
+  });
+
+  stopBtn.addEventListener('click', () => {
+    if(!timerId) return;
+    clearInterval(timerId);
+    timerId = null;
+  });
+
+  resetBtn.addEventListener('click', () => {
+    clearInterval(timerId);
+    timerId = null;
+    elapsed = 0;
+    display.textContent = formatTime(0);
+  });
+ }
+  
+  else if (ex === "exercise12") {
+  modalTitle.textContent = "12 — Password Strength Checker";
+
+  modalInner.innerHTML = `
+    <div class="space-y-3 text-center w-full">
+      <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+        رمز عبور خود را وارد کنید تا قدرت و پیشنهادات امنیتی نمایش داده شود.
+      </p>
+
+      <input id="pwInput" type="password" placeholder="رمز عبور..." 
+        class="w-[80%] rounded-lg p-2 border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+      <div class="pw-bar m-auto mt-2 h-2 w-[80%] bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden mt-2">
+        <div id="pwFill" class="h-full w-0 rounded-full transition-all duration-300"></div>
+      </div>
+
+      <div class="flex justify-between ml-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-2">
+        <div id="pwScore">قدرت: —</div>
+        <div id="pwTips" class="text-right"></div>
+      </div>
+
+      <button id="pwReset" class="bg-gray-100 dark:bg-gray-800 px-3 py-1.5 text-black rounded-full text-xs sm:text-sm mt-3 hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+        ریست
+      </button>
+    </div>
+  `;
+
+  // show the main modal (same modal used by other exercises)
+  modal.classList.add('show');
+  setTimeout(() => {
+    modal.querySelector('#modalContent').classList.add("opacity-100","scale-100");
+  }, 10);
+
+  // query elements inside modalInner (important: use modalInner.querySelector)
+  const input = modalInner.querySelector('#pwInput');
+  const fill  = modalInner.querySelector('#pwFill');
+  const scoreText = modalInner.querySelector('#pwScore');
+  const tips = modalInner.querySelector('#pwTips');
+  const resetBtn = modalInner.querySelector('#pwReset');
+
+  function checkPassword(pw) {
+    if (!pw) {
+      fill.style.width = '0%';
+      fill.style.background = '#ef4444';
+      scoreText.textContent = 'قدرت: —';
+      tips.textContent = '';
+      return;
+    }
+
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    if (pw.length >= 12) score++;
+
+    fill.style.width = (score / 5 * 100) + '%';
+
+    let level, gradient;
+    if (score >= 4) {
+      level = 'خیلی قوی';
+      gradient = 'linear-gradient(90deg,#34d399,#16a34a)';
+    } else if (score === 3) {
+      level = 'متوسط';
+      gradient = 'linear-gradient(90deg,#fde68a,#fbbf24)';
+    } else {
+      level = 'ضعیف';
+      gradient = 'linear-gradient(90deg,#fca5a5,#ef4444)';
+    }
+
+    fill.style.background = gradient;
+    scoreText.textContent = `قدرت: ${level}`;
+
+    const suggestions = [];
+    if (pw.length < 8) suggestions.push('حداقل ۸ کاراکتر');
+    if (!/[A-Z]/.test(pw)) suggestions.push('از حروف بزرگ استفاده کنید');
+    if (!/[0-9]/.test(pw)) suggestions.push('اعداد اضافه کنید');
+    if (!/[^A-Za-z0-9]/.test(pw)) suggestions.push('نماد (#@$…) اضافه کنید');
+    tips.textContent = suggestions.slice(0, 2).join(' ');
+  }
+
+  // listeners
+  input.focus();
+  input.addEventListener('input', e => checkPassword(e.target.value));
+  resetBtn.addEventListener('click', () => {
+    input.value = '';
+    checkPassword('');
+    input.focus();
+  });
+}
+
+
+ 
+  });
+});
+
+// ===== Close Modal =====
+closeBtn.addEventListener('click', ()=>{
+  modal.classList.remove('show');
+  modal.querySelector('#modalContent').classList.remove("opacity-100","scale-100");
+  modalInner.onmousemove = null;
+});
+
+modal.addEventListener('click', e=>{
+  if(e.target===modal) closeBtn.click();
+});
+</script>
+</body>
+</html>
